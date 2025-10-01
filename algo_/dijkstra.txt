@@ -1,0 +1,62 @@
+#include <stdio.h>
+#define INF 99999
+#define V 4 // Number of vertices
+
+// Function to find the vertex with the minimum distance
+int findMinDistance(int distance[], int visited[]) {
+    int min = INF, minIndex;
+    for (int i = 0; i < V; i++) {
+        if (!visited[i] && distance[i] <= min) {
+            min = distance[i];
+            minIndex = i;
+        }
+    }
+    return minIndex;
+}
+
+// Dijkstra's Algorithm
+void dijkstra(int graph[V][V], int start) {
+    int distance[V]; // Distance array
+    int visited[V];  // Visited array
+
+    // Initialize distances and visited
+    for (int i = 0; i < V; i++) {
+        distance[i] = INF;
+        visited[i] = 0;
+    }
+    distance[start] = 0; // Distance to source is 0
+
+    // Process each vertex
+    for (int count = 0; count < V - 1; count++) {
+        int u = findMinDistance(distance, visited);
+        visited[u] = 1; // Mark as visited
+
+        // Update distances of neighboring vertices
+        for (int v = 0; v < V; v++) {
+            if (!visited[v] && graph[u][v] && distance[u] != INF &&
+                distance[u] + graph[u][v] < distance[v]) {
+                distance[v] = distance[u] + graph[u][v];
+            }
+        }
+    }
+
+    // Print the results
+    printf("Vertex\tDistance from Source\n");
+    for (int i = 0; i < V; i++) {
+        printf("%d\t%d\n", i, distance[i]);
+    }
+}
+
+int main() {
+    int graph[V][V] = {
+        {0, 1, 4, 0},
+        {1, 0, 2, 6},
+        {4, 2, 0, 3},
+        {0, 6, 3, 0}
+    };
+
+    int startVertex = 0; // Source vertex
+    dijkstra(graph, startVertex);
+
+    return 0;
+}

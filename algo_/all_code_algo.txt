@@ -1,0 +1,291 @@
+1. Dijkstra
+
+#include <bits/stdc++.h>
+using namespace std;
+
+const int INF = numeric_limits<int>::max();
+const int V = 4; // Number of vertices
+
+// Function to find the vertex with the minimum distance
+int findMinDistance(const vector<int> &distance, const vector<bool> &visited)
+{
+    int min = INF, minIndex = -1;
+    for (int i = 0; i < V; i++)
+    {
+        if (!visited[i] && distance[i] <= min)
+        {
+            min = distance[i];
+            minIndex = i;
+        }
+    }
+    return minIndex;
+}
+
+// Dijkstra's Algorithm
+void dijkstra(const vector<vector<int>> &graph, int start)
+{
+    vector<int> distance(V, INF);   // Distance array
+    vector<bool> visited(V, false); // Visited array
+
+    distance[start] = 0; // Distance to source is 0
+
+    // Process each vertex
+    for (int count = 0; count < V - 1; count++)
+    {
+        int u = findMinDistance(distance, visited);
+        visited[u] = true; // Mark as visited
+
+        // Update distances of neighboring vertices
+        for (int v = 0; v < V; v++)
+        {
+            if (!visited[v] && graph[u][v] && distance[u] != INF &&
+                distance[u] + graph[u][v] < distance[v])
+            {
+                distance[v] = distance[u] + graph[u][v];
+            }
+        }
+    }
+
+    // Print the results
+    cout << "Vertex\tDistance from Source\n";
+    for (int i = 0; i < V; i++)
+    {
+        cout << i << "\t" << distance[i] << "\n";
+    }
+}
+
+int main()
+{
+    vector<vector<int>> graph = {
+        {0, 1, 4, 0},
+        {1, 0, 2, 6},
+        {4, 2, 0, 3},
+        {0, 6, 3, 0}};
+
+    int startVertex = 0; // Source vertex
+    dijkstra(graph, startVertex);
+
+    return 0;
+}
+
+
+
+
+
+
+
+2. Bellmanford
+#include <iostream>
+#include <vector>
+#include <climits> // For INT_MAX
+
+using namespace std;
+
+// Define the structure for edges
+struct Edge
+{
+    int source, destination, weight;
+};
+
+// Function to implement the Bellman-Ford algorithm
+void bellmanFord(int vertices, int edgesCount, vector<Edge> &edges, int source)
+{
+    // Step 1: Initialize distances
+    vector<int> distance(vertices, INT_MAX);
+    distance[source] = 0; // Distance to source is 0
+
+    // Step 2: Relax all edges |V| - 1 times
+    for (int i = 1; i <= vertices - 1; i++)
+    {
+        for (int j = 0; j < edgesCount; j++)
+        {
+            int u = edges[j].source;
+            int v = edges[j].destination;
+            int weight = edges[j].weight;
+            if (distance[u] != INT_MAX && distance[u] + weight < distance[v])
+            {
+                distance[v] = distance[u] + weight;
+            }
+        }
+    }
+
+    // Step 3: Check for negative-weight cycles
+    for (int j = 0; j < edgesCount; j++)
+    {
+        int u = edges[j].source;
+        int v = edges[j].destination;
+        int weight = edges[j].weight;
+        if (distance[u] != INT_MAX && distance[u] + weight < distance[v])
+        {
+            cout << "Graph contains a negative-weight cycle\n";
+            return;
+        }
+    }
+
+    // Print the distances
+    cout << "Vertex Distance from Source:\n";
+    for (int i = 0; i < vertices; i++)
+    {
+        cout << i << "\t\t" << distance[i] << "\n";
+    }
+}
+
+// Driver function
+int main()
+{
+    // Define the graph (3 vertices, 3 edges)
+    int vertices = 3;   // Number of vertices
+    int edgesCount = 3; // Number of edges
+
+    // Define edges: {source, destination, weight}
+    vector<Edge> edges = {
+        {0, 1, 4}, // Edge 0 → 1 with weight 4
+        {0, 2, 5}, // Edge 0 → 2 with weight 5
+        {1, 2, -3} // Edge 1 → 2 with weight -3
+    };
+
+    int source = 0; // Starting vertex
+
+    // Call the Bellman-Ford algorithm
+    bellmanFord(vertices, edgesCount, edges, source);
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+3.Warshal
+
+#include <iostream>
+#include <vector>
+#include <iomanip> // For std::setw to format output
+
+#define INF 99999 // Representing infinity
+#define V 4       // Number of vertices
+
+using namespace std;
+
+// Function to perform the Floyd-Warshall algorithm
+void floydWarshall(vector<vector<int>> &graph)
+{
+    // Update the graph matrix in place
+    for (int k = 0; k < V; k++)
+    { // Intermediate vertex
+        for (int i = 0; i < V; i++)
+        { // Source vertex
+            for (int j = 0; j < V; j++)
+            { // Destination vertex
+                // Update graph[i][j] to the shortest path using vertex k
+                if (graph[i][k] != INF && graph[k][j] != INF &&
+                    graph[i][j] > graph[i][k] + graph[k][j])
+                {
+                    graph[i][j] = graph[i][k] + graph[k][j];
+                }
+            }
+        }
+    }
+
+    // Print the shortest path matrix
+    cout << "Shortest paths between every pair of vertices:\n";
+    for (int i = 0; i < V; i++)
+    {
+        for (int j = 0; j < V; j++)
+        {
+            if (graph[i][j] == INF)
+                cout << setw(7) << "INF"; // Format "INF" for better alignment
+            else
+                cout << setw(7) << graph[i][j]; // Format numbers for alignment
+        }
+        cout << endl;
+    }
+}
+
+// Main function
+int main()
+{
+    // Initial adjacency matrix
+    vector<vector<int>> graph = {
+        {0, 3, INF, 5},
+        {2, 0, INF, 4},
+        {INF, 1, 0, INF},
+        {INF, INF, 2, 0}};
+
+    floydWarshall(graph);
+
+    return 0;
+}
+
+
+
+
+4. Multistage
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+// Function to find the shortest path in a multistage graph
+void multistageGraph(const vector<vector<int>> &graph, int stages)
+{
+    int V = graph.size();         // Number of vertices
+    vector<int> cost(V, INT_MAX); // Minimum cost from each vertex to the destination
+    vector<int> path(V);          // Path to reconstruct the solution
+    int destination = V - 1;      // Destination vertex (last stage)
+
+    // Initialize cost of the destination vertex to 0
+    cost[destination] = 0;
+    path[destination] = destination;
+
+    // Compute the cost for all vertices from (V-2) to 0
+    for (int i = V - 2; i >= 0; i--)
+    {
+        int minCost = INT_MAX;
+
+        // Check all possible vertices connected to vertex i
+        for (int j = i + 1; j < V; j++)
+        {
+            if (graph[i][j] != 0 && cost[j] + graph[i][j] < minCost)
+            {
+                minCost = cost[j] + graph[i][j];
+                path[i] = j;
+            }
+        }
+
+        cost[i] = minCost;
+    }
+
+    // Print the shortest cost and path
+    cout << "Minimum cost: " << cost[0] << endl;
+
+    cout << "Path: ";
+    int current = 0;
+    while (current != destination)
+    {
+        cout << current << " -> ";
+        current = path[current];
+    }
+    cout << destination << endl;
+}
+
+// Main function
+int main()
+{
+    // Multistage graph represented as an adjacency matrix
+    // 0 indicates no direct edge
+    vector<vector<int>> graph = {
+        {0, 2, 1, 0},
+        {0, 0, 0, 3},
+        {0, 0, 0, 1},
+        {0, 0, 0, 0}};
+
+    int stages = 3; // Number of stages in the graph
+
+    multistageGraph(graph, stages);
+
+    return 0;
+}
